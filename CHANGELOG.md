@@ -1,0 +1,30 @@
+# 更新日志
+
+本文件记录 `dsh-notify-plus` 面向使用者的对外变更。格式参考
+[Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
+[语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [0.1.0] - 2026-12-16
+
+首个版本。移植自 [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify) `0.4.5`（MIT），
+功能对齐，针对 DeepSeek Harness `0.3.0-rc.2` 适配。
+
+### 变更
+
+- 包名改为 `dsh-notify-plus`，cordis entry id 与配置 namespace 同步改为 `dsh-notify-plus`，
+  locale namespace 改为 `notify-plus`，通知 tag / 自定义事件 / CSS dataset 前缀全部独立，
+  可与原插件、`dsh-notify-me` 并存安装互不干扰。
+- `engines.dsh` 由 `^0.2.1-rc.2` 提升为 `^0.3.0-rc.2`（原范围会拒绝 0.3 的宿主）。
+- 官方依赖与开发依赖提升到 `0.3.0-rc.2`；React 类型改用 19。
+- locale namespace 的声明合并目标从 `@deepseek-ai/dsh-client-ui-slots` 改为
+  `@deepseek-ai/dsh-client-ui-slots/client`（0.3 的类型入口）。
+- 补齐插件管理器的展示元数据：`locale/zh.json`、`locale/en.json`、
+  `docs/DETAIL.md` 与 `icon.svg`，并在 `package.json` 的 `exports` / `files` 中导出。
+
+### 内容
+
+- 六类事件开关：审批、提问、轮次完成、会话结束、出错、子代理完成（默认关）。
+- 点击通知回到对应会话（`uiWorkspace.openSession`，回落旧版 `sessions.open`）。
+- 按会话聚合，阻塞卡（审批/提问）与信息卡分表持有、互不顶替。
+- 免打扰时段（支持跨午夜）、正文隐私开关、按事件分类的 Web Audio 合成音效。
+- 中文 / English 双语文案，跟随界面语言。
