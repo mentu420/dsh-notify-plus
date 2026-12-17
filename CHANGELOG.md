@@ -4,6 +4,26 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.0] - 2026-12-17
+
+### 新增
+
+- **脚本运行通知**：接入 `dsh-run-scripts` 提供的只读 client 服务 `runScripts`
+  （version 1），对脚本运行成功、失败、停止分别提醒。失败正文带退出码，打开
+  「正文显示详情」时再带最后一行输出；点击通知打开该次运行的输出日志，运行已
+  回收时回到 Run scripts 面板。
+- 三个新开关：`scriptSuccess`（默认开）、`scriptFailure`（默认开）、
+  `scriptStopped`（默认关）。脚本失败与「出错」同级，不受免打扰时段限制。
+- 运行表订阅只在 `dsh-run-scripts` 存在时安装；它缺席、停用或版本不符时脚本
+  通知自动降级，会话通知与设置卡不受影响。
+
+### 变更
+
+- 通知聚合键从「会话 id」泛化为 `key`：会话通知行为不变，运行通知按脚本身份
+  聚合（失败各留一张卡，成功/停止只留最新一条）。
+- `dsh-run-scripts` 的 client 在存在外部订阅者时，窗口隐藏也保持轮询，让后台
+  完成的运行仍能送达通知。
+
 ## [0.1.0] - 2026-12-16
 
 首个版本。移植自 [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify) `0.4.5`（MIT），

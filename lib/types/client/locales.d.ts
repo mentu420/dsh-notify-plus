@@ -2,6 +2,7 @@ export declare const zh: {
     masterTitle: string;
     masterDesc: string;
     groupEvents: string;
+    groupScripts: string;
     groupGeneral: string;
     groupQuiet: string;
     notifyTitle: string;
@@ -13,6 +14,12 @@ export declare const zh: {
     notifyError: string;
     notifySubagent: string;
     notifySubagentDesc: string;
+    notifyScriptSuccess: string;
+    notifyScriptSuccessDesc: string;
+    notifyScriptFailure: string;
+    notifyScriptFailureDesc: string;
+    notifyScriptStopped: string;
+    notifyScriptStoppedDesc: string;
     notifySummary: string;
     notifySummaryDesc: string;
     notifySound: string;
@@ -38,8 +45,12 @@ export declare const zh: {
     titleSessionDone: string;
     titleError: string;
     titleSubagent: string;
+    titleScriptSuccess: string;
+    titleScriptFailure: string;
+    titleScriptStopped: string;
     bodyTurn: string;
     bodySessionDone: string;
+    bodyScriptExit: string;
     bodyUnknownError: string;
     approvalToolFallback: string;
     questionPlanReview: string;
@@ -48,6 +59,7 @@ export declare const en: {
     masterTitle: string;
     masterDesc: string;
     groupEvents: string;
+    groupScripts: string;
     groupGeneral: string;
     groupQuiet: string;
     notifyTitle: string;
@@ -59,6 +71,12 @@ export declare const en: {
     notifyError: string;
     notifySubagent: string;
     notifySubagentDesc: string;
+    notifyScriptSuccess: string;
+    notifyScriptSuccessDesc: string;
+    notifyScriptFailure: string;
+    notifyScriptFailureDesc: string;
+    notifyScriptStopped: string;
+    notifyScriptStoppedDesc: string;
     notifySummary: string;
     notifySummaryDesc: string;
     notifySound: string;
@@ -84,8 +102,12 @@ export declare const en: {
     titleSessionDone: string;
     titleError: string;
     titleSubagent: string;
+    titleScriptSuccess: string;
+    titleScriptFailure: string;
+    titleScriptStopped: string;
     bodyTurn: string;
     bodySessionDone: string;
+    bodyScriptExit: string;
     bodyUnknownError: string;
     approvalToolFallback: string;
     questionPlanReview: string;

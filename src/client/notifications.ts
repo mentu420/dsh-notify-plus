@@ -25,11 +25,12 @@ import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 import {
   approvalDetailOf, errorDedupKey, isTurnEnd, noticePriorityOf, notificationTagOf, parseClockMinutes,
   pruneExpired, quietHoursActive, replacesPreviousNotice, sessionLabelOf, summaryOf, systemSoundSuppressed,
-  tagSupportedBy, type NoticePriority,
+  tagSupportedBy, type NoticeKind, type NoticePriority,
 } from '../notify-policy.ts'
 import type { NotifyConfig } from './config.ts'
 import type { LocaleT } from './locale.ts'
 import type { OpenSession } from './navigation.ts'
+import { applyRunNotifications } from './run-scripts.ts'
 import { playNoticeSound } from './sound.ts'
 
 /** 通知正文最大长度（超出截断加 …），保持系统横幅一行可读。 */
@@ -47,9 +48,6 @@ const ERROR_DEDUP_MS = 30_000
  * 有界表持有引用，超时兜底释放，避免长跑后无界增长。
  */
 const HOLD_MS = 5 * 60_000
-
-/** 事件类别：决定开关、免打扰豁免与去重。 */
-type NoticeKind = 'approval' | 'question' | 'turn' | 'sessionDone' | 'error' | 'subagent'
 
 /** 会话列表行（本控制器用到的字段面）。 */
 interface SessionRowLike {
@@ -133,9 +131,17 @@ export interface NotifyRuntime {
 /** 一条待投递的通知。 */
 interface Notice {
   kind: NoticeKind
-  sessionId: string
+  /**
+   * 聚合键：会话通知用 `sessionId`，运行通知用脚本身份/类别。
+   * 决定 tag、替换关系与持有表。
+   */
+  key: string
+  /** 会话身份；运行通知没有会话。 */
+  sessionId?: string
   title: string
   body: string
+  /** 点击后的动作；缺省时打开 `sessionId`。 */
+  open?: () => void
 }
 
 /** 设备平台串（Windows 上不发 tag，见 notificationTagOf 的契约）。 */
@@ -282,10 +288,10 @@ export function applyNotifications(
   const isMainView = (sessionId: string): boolean =>
     (snapshotOf().byId[sessionId]?.retainedBy?.mainView ?? 0) > 0
 
-  /** 免打扰：审批 / 提问 / 出错属阻塞性或故障类，不受免打扰限制。 */
+  /** 免打扰：审批 / 提问 / 出错 / 脚本失败属阻塞性或故障类，不受限制。 */
   const quietNow = (kind: NoticeKind, cfg: NotifyConfig): boolean => {
     if (!cfg.quietHours) return false
-    if (kind === 'approval' || kind === 'question' || kind === 'error') return false
+    if (kind === 'approval' || kind === 'question' || kind === 'error' || kind === 'scriptFailure') return false
     const start = parseClockMinutes(cfg.quietStart)
     const end = parseClockMinutes(cfg.quietEnd)
     if (start === undefined || end === undefined) return false
@@ -302,6 +308,9 @@ export function applyNotifications(
       case 'sessionDone': return cfg.sessionDone
       case 'error': return cfg.error
       case 'subagent': return cfg.subagent
+      case 'scriptSuccess': return cfg.scriptSuccess
+      case 'scriptFailure': return cfg.scriptFailure
+      case 'scriptStopped': return cfg.scriptStopped
       default: return false
     }
   }
@@ -313,16 +322,16 @@ export function applyNotifications(
    * 卡（见 `blockingLive`），`onclose` 回调不知道自己是哪一条，无条件按会话删
    * 会误伤另一条——那条卡从此不再被替换，也不再被持有（Electron 通知被 GC 后
    * 点击回调不再触发）。
-   * @param sessionId - 会话身份。
+   * @param key - 聚合键（会话 id 或脚本身份）。
    * @param notification - 触发回调的那条通知。
    */
-  const release = (sessionId: string, notification: Notification): void => {
-    if (live.get(sessionId)?.notification === notification) live.delete(sessionId)
+  const release = (key: string, notification: Notification): void => {
+    if (live.get(key)?.notification === notification) live.delete(key)
   }
 
   /** 丢掉一条阻塞性通知的持有引用（同 `release`：只删存着的那一条）。 */
-  const releaseBlocking = (sessionId: string, notification: Notification): void => {
-    if (blockingLive.get(sessionId)?.notification === notification) blockingLive.delete(sessionId)
+  const releaseBlocking = (key: string, notification: Notification): void => {
+    if (blockingLive.get(key)?.notification === notification) blockingLive.delete(key)
   }
 
   /** 策略过滤 + 真投递。所有失败静默。 */
@@ -333,7 +342,10 @@ export function applyNotifications(
       const cfg = runtime.config()
       if (!cfg.enabled) return
       // 子代理会话只由 subagent 开关决定：主开关不能把子代理刷屏一起放出来。
-      const kind: NoticeKind = isSubagent(notice.sessionId) && notice.kind !== 'subagent'
+      // 运行通知没有 sessionId，不参与这条归一化。
+      const kind: NoticeKind = notice.sessionId !== undefined
+        && isSubagent(notice.sessionId)
+        && notice.kind !== 'subagent'
         ? 'subagent'
         : notice.kind
       if (!kindEnabled(kind, cfg)) return
@@ -350,19 +362,19 @@ export function applyNotifications(
       const priority = noticePriorityOf(kind)
       if (priority === 'blocking') {
         // 新的阻塞请求取代同会话旧的阻塞请求（用户已经处理完前一个）。
-        const previousBlocking = blockingLive.get(notice.sessionId)
+        const previousBlocking = blockingLive.get(notice.key)
         if (previousBlocking !== undefined) {
           try { previousBlocking.notification.close() } catch { /* 已关闭 */ }
-          releaseBlocking(notice.sessionId, previousBlocking.notification)
+          releaseBlocking(notice.key, previousBlocking.notification)
         }
       } else {
-        const previous = live.get(notice.sessionId)
+        const previous = live.get(notice.key)
         if (previous !== undefined && replacesPreviousNotice(previous.priority, priority)) {
           try { previous.notification.close() } catch { /* 已关闭 */ }
-          release(notice.sessionId, previous.notification)
+          release(notice.key, previous.notification)
         }
       }
-      const tag = notificationTagOf(platform, notice.sessionId, priority)
+      const tag = notificationTagOf(platform, notice.key, priority)
       const notification = new Notification(notice.title, {
         body: notice.body,
         ...(tag === undefined ? {} : { tag }),
@@ -375,23 +387,28 @@ export function applyNotifications(
       // 音效在通知构造之后播放：构造失败（权限撤销等）就不该只响一声没有横幅。
       playNoticeSound(kind, cfg.sound)
       if (priority === 'blocking') {
-        blockingLive.set(notice.sessionId, { notification, at: Date.now() })
+        blockingLive.set(notice.key, { notification, at: Date.now() })
       } else {
-        live.set(notice.sessionId, { notification, at: Date.now(), priority })
+        live.set(notice.key, { notification, at: Date.now(), priority })
       }
       notification.onclick = () => {
-        release(notice.sessionId, notification)
-        releaseBlocking(notice.sessionId, notification)
+        release(notice.key, notification)
+        releaseBlocking(notice.key, notification)
         try { window.focus() } catch { /* 浏览器可能拒绝聚焦 */ }
-        // 导航入口缺失或拒绝时不抛错：通知已送达，点击失败只留一条可见提示。
-        if (!openSession(notice.sessionId)) {
-          console.warn(`[dsh-notify-plus] 会话 ${notice.sessionId} 打开失败：导航入口不可用`)
+        if (notice.open !== undefined) {
+          // 运行通知：交给 dsh-run-scripts 打开该次运行的日志。
+          notice.open()
+        } else if (notice.sessionId !== undefined) {
+          // 导航入口缺失或拒绝时不抛错：通知已送达，点击失败只留一条可见提示。
+          if (!openSession(notice.sessionId)) {
+            console.warn(`[dsh-notify-plus] 会话 ${notice.sessionId} 打开失败：导航入口不可用`)
+          }
         }
         try { notification.close() } catch { /* 已关闭 */ }
       }
-      notification.onclose = () => { release(notice.sessionId, notification); releaseBlocking(notice.sessionId, notification) }
-      notification.onerror = () => { release(notice.sessionId, notification); releaseBlocking(notice.sessionId, notification) }
-      lastNotifiedAt.set(notice.sessionId, Date.now())
+      notification.onclose = () => { release(notice.key, notification); releaseBlocking(notice.key, notification) }
+      notification.onerror = () => { release(notice.key, notification); releaseBlocking(notice.key, notification) }
+      lastNotifiedAt.set(notice.key, Date.now())
     } catch {
       // 构造失败（权限被撤销、平台不支持）：静默，通知是增益不是依赖。
     }
@@ -433,6 +450,7 @@ export function applyNotifications(
     const subagent = isSubagent(sessionId)
     notify({
       kind: subagent ? 'subagent' : 'turn',
+      key: sessionId,
       sessionId,
       title: runtime.t(subagent ? 'titleSubagent' : 'titleTurn'),
       body: bodyWith(runtime.config(), labelOf(sessionId), runtime.t('bodyTurn')),
@@ -497,6 +515,7 @@ export function applyNotifications(
         lastErrorAt.set(key, now)
         notify({
           kind: 'error',
+          key: sessionId,
           sessionId,
           title: runtime.t('titleError'),
           body: bodyWith(cfg, labelOf(sessionId), detail),
@@ -522,6 +541,7 @@ export function applyNotifications(
           // 缓存必须在 `notify` 之后清——它内部还要用这两个标记（行已不在快照里）。
           notify({
             kind: 'sessionDone',
+            key: lost,
             sessionId: lost,
             title: runtime.t('titleSessionDone'),
             body: bodyWith(runtime.config(), label, runtime.t('bodySessionDone')),
@@ -533,6 +553,10 @@ export function applyNotifications(
       } catch { /* 观察失败静默 */ }
     })
   }, 'dsh-notify-plus: session list subscription')
+
+  // ── 4. dsh-run-scripts 运行结果（可选服务） ───────────────────────────────
+  // 服务缺席时模块内部什么都不做；会话通知与设置卡完全不受影响。
+  applyRunNotifications(ctx, runtime, notify)
 }
 
 /** 正文：摘要关闭时只给会话标签，不把内容带到横幅上。 */
@@ -564,6 +588,7 @@ function pendingNotice(
     const detail = approvalDetailOf(request, runtime.activeLocale())
     return {
       kind: 'approval',
+      key: sessionId,
       sessionId,
       title: runtime.t('titleApproval'),
       body: bodyWith(detail === undefined ? tool : `${tool} · ${detail}`),
@@ -578,6 +603,7 @@ function pendingNotice(
     : (typeof question.questions?.[0]?.question === 'string' ? question.questions[0].question : '')
   return {
     kind: 'question',
+    key: sessionId,
     sessionId,
     title: runtime.t('titleQuestion'),
     body: bodyWith(summaryOf(first, BODY_MAX)),

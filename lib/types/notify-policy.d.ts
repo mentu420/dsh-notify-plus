@@ -134,11 +134,11 @@ export declare function tagSupportedBy(platform: string): boolean;
  * 判据按整词匹配 `win`：`Win32` / `Windows NT …` 命中，而 macOS 的
  * `Darwin` 不会（`r` 与 `w` 之间没有词边界，`\bwin` 不成立）。
  * @param platform - `navigator.platform` 与 userAgent 拼成的平台串。
- * @param sessionId - 会话身份。
+ * @param key - 聚合键：会话 id，或运行通知的稳定键（见 `runTagKeyOf`）。
  * @param priority - 通知档位；阻塞性与信息类用不同的 tag。
  * @returns tag 字符串；宿主不支持 `tag` 时返回 undefined。
  */
-export declare function notificationTagOf(platform: string, sessionId: string, priority?: NoticePriority): string | undefined;
+export declare function notificationTagOf(platform: string, key: string, priority?: NoticePriority): string | undefined;
 /**
  * 同一会话里，新通知是否顶掉旧通知。
  *
@@ -164,7 +164,47 @@ export declare function replacesPreviousNotice(previous: NoticePriority, next: N
  */
 export declare function isTurnEnd(previous: boolean | undefined, next: boolean | undefined): boolean;
 /** 通知音效的事件类别（与通知条目的 kind 同一套词表）。 */
-export type NoticeKind = 'approval' | 'question' | 'turn' | 'sessionDone' | 'error' | 'subagent';
+export type NoticeKind = 'approval' | 'question' | 'turn' | 'sessionDone' | 'error' | 'subagent' | 'scriptSuccess' | 'scriptFailure' | 'scriptStopped';
+/** dsh-run-scripts 的一次运行状态（与它的 protocol.ts 保持同一词表）。 */
+export type RunStatus = 'running' | 'success' | 'failed' | 'stopped';
+/**
+ * 本插件需要的运行行最小面（结构类型，不依赖 dsh-run-scripts 的包）。
+ *
+ * 字段全部按可选处理：服务由另一个插件提供，版本或形态漂移时只应少一条
+ * 通知，绝不能让通知控制器抛错。
+ */
+export interface RunRowLike {
+    readonly id?: string;
+    readonly repoName?: string;
+    readonly repoRelPath?: string;
+    readonly packageRelPath?: string;
+    readonly script?: string;
+    readonly status?: string;
+    readonly exitCode?: number | null;
+    readonly lastLine?: string | null;
+}
+/**
+ * 判断一个运行状态是否是 run-scripts 认识的终态/运行态。
+ * @param value - 来自外部服务的任意值。
+ * @returns 合法状态时为 true。
+ */
+export declare function isRunStatus(value: unknown): value is RunStatus;
+/**
+ * 运行的可读身份：`仓库[/包路径] · 脚本`，空字段安全回落。
+ * 通知正文只带身份，不带运行输出（输出受 `summary` 开关约束）。
+ * @param run - 运行行（来自外部服务，字段可能缺失）。
+ * @returns 非空的可读标签；三者都缺失时返回空串。
+ */
+export declare function runLabelOf(run: RunRowLike): string;
+/**
+ * 运行通知的系统聚合键。
+ *
+ * - 失败：按「仓库 + 包 + 脚本」区分，两个不同脚本同时失败时各留一张卡；
+ * - 成功/停止：各自全局只留最新一条，批量跑脚本时不会被一排完成提示刷屏。
+ * @param run - 运行行。
+ * @returns `tag` 用的稳定键。
+ */
+export declare function runTagKeyOf(run: RunRowLike): string;
 /** 合成音的波形（`OscillatorType` 的子集；本模块 host 侧也编译，故不引用 DOM 类型）。 */
 export type ToneWave = 'sine' | 'triangle' | 'square' | 'sawtooth';
 /** 一个合成音：频率、起始偏移、时长、波形与增益。 */

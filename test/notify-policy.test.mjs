@@ -6,8 +6,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   approvalDetailOf, errorDedupKey, isTurnEnd, localizedTextOf, noticePriorityOf, notificationTagOf,
-  parseClockMinutes, pruneExpired, quietHoursActive, replacesPreviousNotice, sessionLabelOf, summaryOf,
-  tagSupportedBy,
+  isRunStatus, parseClockMinutes, pruneExpired, quietHoursActive, replacesPreviousNotice, runLabelOf,
+  runTagKeyOf, sessionLabelOf, summaryOf, tagSupportedBy,
 } from '../lib/notify-policy.js'
 
 test('summaryOf: 空、undefined 与 null 归一为空串', () => {
@@ -77,6 +77,29 @@ test('approvalDetailOf: displayReason 优先，缺失回落 reason，都没有�
   assert.equal(approvalDetailOf({ reason: 'raw' }, 'en'), 'raw')
   assert.equal(approvalDetailOf({}, 'en'), undefined)
   assert.equal(approvalDetailOf(undefined, 'en'), undefined)
+})
+
+test('isRunStatus: 只认 run-scripts 的四个状态', () => {
+  for (const status of ['running', 'success', 'failed', 'stopped']) assert.equal(isRunStatus(status), true)
+  for (const value of ['weird', '', null, undefined, 1, {}]) assert.equal(isRunStatus(value), false)
+})
+
+test('runLabelOf: 根包、monorepo 子包与畸形字段都安全', () => {
+  assert.equal(runLabelOf({ repoName: 'alpha', packageRelPath: '', script: 'build' }), 'alpha · build')
+  assert.equal(runLabelOf({ repoName: 'platform', packageRelPath: 'apps/web', script: 'dev' }), 'platform/apps/web · dev')
+  // repoName 缺失时回落 repoRelPath；三者都缺失时为空串，不产生裸分隔符。
+  assert.equal(runLabelOf({ repoRelPath: 'beta', script: 'test' }), 'beta · test')
+  assert.equal(runLabelOf({}), '')
+  assert.equal(runLabelOf({ repoName: 'alpha' }), 'alpha')
+})
+
+test('runTagKeyOf: 失败按运行身份区分，成功/停止只留最新一条', () => {
+  const failed = { repoRelPath: 'alpha', packageRelPath: '', script: 'build', status: 'failed' }
+  const other = { repoRelPath: 'alpha', packageRelPath: '', script: 'test', status: 'failed' }
+  assert.notEqual(runTagKeyOf(failed), runTagKeyOf(other))
+  assert.equal(runTagKeyOf({ ...failed, script: 'build' }), runTagKeyOf(failed))
+  assert.equal(runTagKeyOf({ ...failed, status: 'success' }), 'script:success')
+  assert.equal(runTagKeyOf({ ...failed, status: 'stopped' }), 'script:stopped')
 })
 
 test('sessionLabelOf: 空白标题视为无标签', () => {

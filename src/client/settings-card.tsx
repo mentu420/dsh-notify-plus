@@ -114,7 +114,7 @@ function NotifyForm({ t }: { t: LocaleT }) {
   }, [])
 
   /** 翻转一个布尔开关（先改快照再写 host，见 setConfig）。 */
-  const flip = (field: 'enabled' | 'approval' | 'question' | 'turn' | 'sessionDone' | 'error' | 'subagent' | 'summary' | 'sound' | 'quietHours'): (() => void) =>
+  const flip = (field: 'enabled' | 'approval' | 'question' | 'turn' | 'sessionDone' | 'error' | 'subagent' | 'scriptSuccess' | 'scriptFailure' | 'scriptStopped' | 'summary' | 'sound' | 'quietHours'): (() => void) =>
     () => setConfig(field, () => { config[field] = !config[field] })
 
   return (
@@ -130,6 +130,28 @@ function NotifyForm({ t }: { t: LocaleT }) {
         <ToggleRow title={t('notifySessionDone')} checked={config.sessionDone} onChange={flip('sessionDone')} />
         <ToggleRow title={t('notifyError')} checked={config.error} onChange={flip('error')} />
         <ToggleRow title={t('notifySubagent')} desc={t('notifySubagentDesc')} checked={config.subagent} onChange={flip('subagent')} />
+      </div>
+
+      <div className="dshn-group">
+        <p className="dshn-groupTitle">{t('groupScripts')}</p>
+        <ToggleRow
+          title={t('notifyScriptSuccess')}
+          desc={t('notifyScriptSuccessDesc')}
+          checked={config.scriptSuccess}
+          onChange={flip('scriptSuccess')}
+        />
+        <ToggleRow
+          title={t('notifyScriptFailure')}
+          desc={t('notifyScriptFailureDesc')}
+          checked={config.scriptFailure}
+          onChange={flip('scriptFailure')}
+        />
+        <ToggleRow
+          title={t('notifyScriptStopped')}
+          desc={t('notifyScriptStoppedDesc')}
+          checked={config.scriptStopped}
+          onChange={flip('scriptStopped')}
+        />
       </div>
 
       <div className="dshn-group">

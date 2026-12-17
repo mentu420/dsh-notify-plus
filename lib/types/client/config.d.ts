@@ -15,6 +15,9 @@ export interface NotifyConfig {
     sessionDone: boolean;
     error: boolean;
     subagent: boolean;
+    scriptSuccess: boolean;
+    scriptFailure: boolean;
+    scriptStopped: boolean;
     sound: boolean;
     summary: boolean;
     quietHours: boolean;

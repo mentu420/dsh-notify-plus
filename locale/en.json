@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Desktop notifications Plus",
-    "description": "System notifications on approvals, questions, turn and session completion, and Agent errors; clicking a notification returns to that session. Each of the six event kinds has its own switch, with per-session aggregation, quiet hours, a body privacy switch, and a synthesized tone per event kind. Notifications use the renderer's Web Notification channel, so inside the desktop app the sender is the app itself: no external binary, permission prompt, or signing required.",
+    "description": "System notifications on approvals, questions, turn and session completion, Agent errors, and Run scripts success, failure, or stop; clicking a notification returns to that session or that run's output. Each of the nine event kinds has its own switch, with per-session/script aggregation, quiet hours, a body privacy switch, and a synthesized tone per event kind. Notifications use the renderer's Web Notification channel, so inside the desktop app the sender is the app itself: no external binary, permission prompt, or signing required.",
     "detail": "docs/DETAIL.md"
   }
 }

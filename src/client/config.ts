@@ -18,6 +18,9 @@ export interface NotifyConfig {
   sessionDone: boolean
   error: boolean
   subagent: boolean
+  scriptSuccess: boolean
+  scriptFailure: boolean
+  scriptStopped: boolean
   sound: boolean
   summary: boolean
   quietHours: boolean
@@ -34,6 +37,9 @@ export const DEFAULTS: NotifyConfig = {
   sessionDone: true,
   error: true,
   subagent: false,
+  scriptSuccess: true,
+  scriptFailure: true,
+  scriptStopped: false,
   sound: true,
   summary: true,
   quietHours: false,
@@ -87,6 +93,9 @@ export function bindConfigScope(ctx: ClientContext): () => void {
       if (typeof next.sessionDone === 'boolean') config.sessionDone = next.sessionDone
       if (typeof next.error === 'boolean') config.error = next.error
       if (typeof next.subagent === 'boolean') config.subagent = next.subagent
+      if (typeof next.scriptSuccess === 'boolean') config.scriptSuccess = next.scriptSuccess
+      if (typeof next.scriptFailure === 'boolean') config.scriptFailure = next.scriptFailure
+      if (typeof next.scriptStopped === 'boolean') config.scriptStopped = next.scriptStopped
       if (typeof next.sound === 'boolean') config.sound = next.sound
       if (typeof next.summary === 'boolean') config.summary = next.summary
       if (typeof next.quietHours === 'boolean') config.quietHours = next.quietHours

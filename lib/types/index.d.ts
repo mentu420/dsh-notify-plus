@@ -42,6 +42,9 @@ export interface Config {
     sessionDone: Volatile<boolean>;
     error: Volatile<boolean>;
     subagent: Volatile<boolean>;
+    scriptSuccess: Volatile<boolean>;
+    scriptFailure: Volatile<boolean>;
+    scriptStopped: Volatile<boolean>;
     sound: Volatile<boolean>;
     summary: Volatile<boolean>;
     quietHours: Volatile<boolean>;
@@ -50,8 +53,8 @@ export interface Config {
 }
 /**
  * 顶层 Config：全部字段 volatile，所有开关都支持不重启热改。
- * 默认除子代理完成外全开（`enabled` 为总开关，取消勾选后保留分项值）；
- * 免打扰默认关闭。
+ * 默认除子代理完成与「脚本被停止」外全开（`enabled` 为总开关，取消勾选后
+ * 保留分项值）；免打扰默认关闭。
  *
  * volatile 字段在运行时是 `Volatile<T>` 引用（官方 `plainOptions()` 同款语义：
  * 每次读 `.get()` 拿当前值，热改后无需重挂插件），所以接口字段标 Volatile。
@@ -66,6 +69,9 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     sessionDone: z<boolean, boolean, "volatile-defined">;
     error: z<boolean, boolean, "volatile-defined">;
     subagent: z<boolean, boolean, "volatile-defined">;
+    scriptSuccess: z<boolean, boolean, "volatile-defined">;
+    scriptFailure: z<boolean, boolean, "volatile-defined">;
+    scriptStopped: z<boolean, boolean, "volatile-defined">;
     sound: z<boolean, boolean, "volatile-defined">;
     summary: z<boolean, boolean, "volatile-defined">;
     quietHours: z<boolean, boolean, "volatile-defined">;
@@ -79,6 +85,9 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     sessionDone: z<boolean, boolean, "volatile-defined">;
     error: z<boolean, boolean, "volatile-defined">;
     subagent: z<boolean, boolean, "volatile-defined">;
+    scriptSuccess: z<boolean, boolean, "volatile-defined">;
+    scriptFailure: z<boolean, boolean, "volatile-defined">;
+    scriptStopped: z<boolean, boolean, "volatile-defined">;
     sound: z<boolean, boolean, "volatile-defined">;
     summary: z<boolean, boolean, "volatile-defined">;
     quietHours: z<boolean, boolean, "volatile-defined">;

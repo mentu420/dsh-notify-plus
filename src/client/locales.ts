@@ -12,9 +12,10 @@ import type {} from '@deepseek-ai/dsh-client-ui-slots'
 
 export const zh = {
   masterTitle: '桌面通知',
-  masterDesc: '审批/提问/轮次完成/会话完成/出错时弹系统通知，点击通知回到对应会话',
+  masterDesc: '审批/提问/轮次完成/会话完成/出错，以及脚本运行完成/失败/停止时弹系统通知；点击回到对应会话或运行输出',
 
   groupEvents: '提醒事件',
+  groupScripts: '脚本运行',
   groupGeneral: '通用',
   groupQuiet: '免打扰',
 
@@ -28,8 +29,15 @@ export const zh = {
   notifySubagent: '子代理完成时提醒',
   notifySubagentDesc: '默认关闭——团队/子代理任务通常不需要逐条打扰',
 
+  notifyScriptSuccess: '脚本运行成功时提醒',
+  notifyScriptSuccessDesc: '需同时启用 Run scripts 插件；点击通知打开该次运行的输出，运行已回收时回到面板',
+  notifyScriptFailure: '脚本运行失败时提醒',
+  notifyScriptFailureDesc: '不受免打扰时段限制，正文带退出码',
+  notifyScriptStopped: '脚本被停止时提醒',
+  notifyScriptStoppedDesc: '默认关闭——手动停止通常不需要再提醒',
+
   notifySummary: '通知正文显示详情',
-  notifySummaryDesc: '关闭后正文只显示会话名，不把工作内容带到横幅上',
+  notifySummaryDesc: '关闭后正文只显示会话名或脚本身份（失败仍带退出码），不把最后一行输出带到横幅上',
 
   notifySound: '通知声音',
   notifySoundDesc: '按事件区分音色：审批上行、出错下行、完成轻响',
@@ -58,18 +66,23 @@ export const zh = {
   titleSessionDone: '会话已结束',
   titleError: 'Agent 出错',
   titleSubagent: '子代理完成',
+  titleScriptSuccess: '脚本运行完成',
+  titleScriptFailure: '脚本运行失败',
+  titleScriptStopped: '脚本已停止',
 
   bodyTurn: '已完成',
   bodySessionDone: '已结束',
+  bodyScriptExit: '退出码 {code}',
   bodyUnknownError: '未知错误',
   approvalToolFallback: '某个工具',
   questionPlanReview: '待审阅计划',
 }
 export const en = {
   masterTitle: 'Desktop notifications',
-  masterDesc: 'System notifications on approvals, questions, turn and session finish, and errors; clicking returns to that session',
+  masterDesc: 'System notifications on approvals, questions, turn and session finish, errors, and script success/failure/stop; clicking returns to that session or run output',
 
   groupEvents: 'Events',
+  groupScripts: 'Scripts',
   groupGeneral: 'General',
   groupQuiet: 'Quiet hours',
 
@@ -83,8 +96,15 @@ export const en = {
   notifySubagent: 'Notify when a subagent finishes',
   notifySubagentDesc: 'Off by default — team/subagent runs usually need no per-item interruption',
 
+  notifyScriptSuccess: 'Notify when a script succeeds',
+  notifyScriptSuccessDesc: 'Needs the Run scripts plugin enabled; clicking opens that run’s output, or the panel once the run is recycled',
+  notifyScriptFailure: 'Notify when a script fails',
+  notifyScriptFailureDesc: 'Not suppressed by quiet hours; the body carries the exit code',
+  notifyScriptStopped: 'Notify when a script is stopped',
+  notifyScriptStoppedDesc: 'Off by default — a manual stop usually needs no second reminder',
+
   notifySummary: 'Show details in the body',
-  notifySummaryDesc: 'When off, the body shows only the session name instead of work content',
+  notifySummaryDesc: 'When off, the body shows only the session name or run identity (plus the exit code on failure) instead of the last output line',
 
   notifySound: 'Notification sound',
   notifySoundDesc: 'Distinct tones per event: approvals rise, errors fall, completions stay light',
@@ -113,9 +133,13 @@ export const en = {
   titleSessionDone: 'Session ended',
   titleError: 'Agent error',
   titleSubagent: 'Subagent finished',
+  titleScriptSuccess: 'Script finished',
+  titleScriptFailure: 'Script failed',
+  titleScriptStopped: 'Script stopped',
 
   bodyTurn: 'Finished',
   bodySessionDone: 'Ended',
+  bodyScriptExit: 'exit {code}',
   bodyUnknownError: 'Unknown error',
   approvalToolFallback: 'a tool',
   questionPlanReview: 'Plan awaiting review',
