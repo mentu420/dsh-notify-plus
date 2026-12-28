@@ -4,6 +4,15 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.0] - 2026-12-28
+
+### 变更
+
+- 适配 DeepSeek Harness `0.4.0-rc.1`：`engines.dsh` 与 peer/dev 依赖提升到
+  `0.4.0-rc.1`（Cordis `4.3.0`）；会话状态表改从关联服务键
+  `uiSession:sessionStatus` 读取。DSH 0.3 及更早版本不再支持。
+- 仓库改为独立维护，不再跟随上游。
+
 ## [0.2.0] - 2026-12-17
 
 ### 新增

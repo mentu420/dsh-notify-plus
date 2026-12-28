@@ -86,12 +86,12 @@ interface UiSessionLike {
 /**
  * 取会话状态表。
  *
- * DSH 0.3 把状态表从 ui-session 挪进了独立包 `dsh-client-ui-session-status`，
- * 并注册成**嵌套服务** `uiSession.sessionStatus`。没有在 `inject` 里声明它时，
- * 读 `ctx.get('uiSession').sessionStatus` 会被 cordis 的服务代理直接抛错
- * （`cannot get property "uiSession.sessionStatus" without inject`）；这个抛错
- * 发生在 apply 阶段，会把整个 client 半区判成启动失败。所以按名字直接向注册表
- * 要点号服务名（`ctx.get` 不触发 inject 校验），再回落到旧宿主挂在实例上的成员。
+ * DSH 0.3 起状态表由独立包 `dsh-client-ui-session-status` 注册成**关联服务**。
+ * 0.4 起 Cordis 关联服务键名使用冒号：`uiSession:sessionStatus`（属性访问仍是
+ * `ctx.uiSession.sessionStatus`）。没有在 `inject` 里声明它时，从 `ctx.uiSession`
+ * 读 `sessionStatus` 会被 cordis 的服务代理直接抛错；这个抛错发生在 apply 阶段，
+ * 会把整个 client 半区判成启动失败。所以按名字直接向注册表要冒号服务名
+ * （`ctx.get` 不触发 inject 校验），再回落到旧宿主挂在实例上的成员。
  * 两条路都拿不到时返回 undefined，插件退化为「只有设置卡、不发通知」。
  * @param ctx - client root context。
  * @param uiSession - 已解析的 `uiSession` 服务（可能没有状态表成员）。
@@ -102,7 +102,7 @@ function statusStoreOf(ctx: ClientContext, uiSession: UiSessionLike | undefined)
     const candidate = value as Partial<StatusStoreLike> | null | undefined
     return typeof candidate?.getSnapshot === 'function' && typeof candidate.subscribe === 'function'
   }
-  const nested = ctx.get('uiSession.sessionStatus') as unknown as StatusStoreLike | undefined
+  const nested = ctx.get('uiSession:sessionStatus') as unknown as StatusStoreLike | undefined
   if (isStore(nested)) return nested
   try {
     const legacy = uiSession?.sessionStatus

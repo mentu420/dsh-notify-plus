@@ -36,4 +36,4 @@
 ## 许可与来源
 
 MIT。功能与实现移植自 [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify)（MIT），
-针对 DeepSeek Harness `0.3.0-rc.2` 适配，包名与配置命名空间独立。
+针对 DeepSeek Harness `0.4.0-rc.1` 适配，包名与配置命名空间独立。

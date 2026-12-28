@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 DeepSeek Harness（DSH）的桌面通知插件：在需要审批、需要你回答、轮次完成、会话结束、Agent 出错，以及 `dsh-run-scripts` 的脚本运行成功 / 失败 / 停止时弹系统原生通知，点击通知回到对应会话或该次运行的输出。通知由渲染进程的 Web Notification API 发出——在桌面 App 里那就是系统原生通知，发送方身份是 App 本身，不需要 terminal-notifier / osascript / PowerShell 之类的外部程序，也不需要额外授权或签名。
 
-功能与实现移植自上游 [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify)（MIT），针对 DeepSeek Harness `0.3.0-rc.2` 重新适配；包名、entry id 与配置命名空间均为独立的一套，可与原插件并存安装。
+功能与实现移植自上游 [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify)（MIT），针对 DeepSeek Harness `0.4.0-rc.1` 重新适配；包名、entry id 与配置命名空间均为独立的一套，可与原插件并存安装。
 
 ## 目录
 
@@ -43,7 +43,7 @@ dsh plugin --profile <profile> add /path/to/dsh-notify-plus
 
 ### 兼容性
 
-- [DeepSeek (DSH)](https://github.com/deepseek-ai/deepseek-harness) `^0.3.0-rc.2`
+- [DeepSeek (DSH)](https://github.com/deepseek-ai/deepseek-harness) `^0.4.0-rc.1`
 - Node.js `^22.19.0 || >=24.0.0`
 - 可选联动：`dsh-run-scripts` 提供只读 `runScripts` client 服务（version 1）；缺席或停用时脚本通知自动降级，会话通知与设置卡片不受影响
 - 运行时依赖为零：`@deepseek-ai/*` 与 React 都声明为 `peerDependencies`，由宿主的模块表提供，没有 install / postinstall 生命周期脚本
@@ -213,7 +213,7 @@ npm test            # node --test test/*.test.mjs
 
 测试覆盖：`notify-policy.test.mjs`（纯函数）、`config-parity.test.mjs` / `artifact-parity.test.mjs` / `deps-double-listing.test.mjs`（契约漂移守卫）、`client-notifications.test.mjs` / `run-scripts-notifications.test.mjs` / `settings-card-switch.test.mjs`（在 Node 里加载 `lib/client.js`，配假 `Notification` / 假 `ctx` 断言真实投递行为）、`sound.test.mjs` 与 `deep-link.test.mjs`。
 
-插件名、entry id、配置 namespace 与 locale namespace 的一致性由测试钉住；改名前需同步修改 `package.json`、`cordis.patch.yml`、`src/client/config.ts` 与相关测试。与上游保持功能等价，除非需求明确要求偏离。
+插件名、entry id、配置 namespace 与 locale namespace 的一致性由测试钉住；改名前需同步修改 `package.json`、`cordis.patch.yml`、`src/client/config.ts` 与相关测试。本仓库独立维护，不再跟随上游。
 
 </details>
 
@@ -223,4 +223,4 @@ npm test            # node --test test/*.test.mjs
 
 ## License
 
-MIT。原版版权归 [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify)（Copyright (c) 2026 bitterSmilezzz）所有；本仓库是针对 DeepSeek Harness 0.3 的移植与扩展（Modifications copyright (c) 2026 mentu420）。完整许可见 [LICENSE](LICENSE)。
+MIT。原版版权归 [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify)（Copyright (c) 2026 bitterSmilezzz）所有；本仓库是针对 DeepSeek Harness 0.4 的移植与扩展（Modifications copyright (c) 2026 mentu420）。完整许可见 [LICENSE](LICENSE)。

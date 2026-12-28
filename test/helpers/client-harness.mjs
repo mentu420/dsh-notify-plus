@@ -220,8 +220,9 @@ export function makeClientContext(options = {}) {
     subscribe: (listener) => { statusListeners.add(listener); return () => statusListeners.delete(listener) },
   }
   /**
-   * 0.3 起状态表是独立包注册的**嵌套服务** `uiSession.sessionStatus`：没有在
-   * inject 里声明时，读 `uiSession.sessionStatus` 会被 cordis 的服务代理抛错
+   * 0.3 起状态表是独立包注册的**关联服务**；0.4 起服务键名是
+   * `uiSession:sessionStatus`：没有在 inject 里声明时，读 `uiSession.sessionStatus`
+   * 会被 cordis 的服务代理抛错
    * （真实报错原文就是下面这句）。这里照实复刻，任何「先取 uiSession 再读成员」
    * 的写法都会在测试里立刻炸出来。
    */
@@ -231,7 +232,7 @@ export function makeClientContext(options = {}) {
     },
   }
   if (options.legacyStatusOnUiSession === true) uiSession = { sessionStatus: statusStore }
-  /** 点号全名的嵌套服务：0.2 及更早的宿主没有它。 */
+  /** 冒号全名的关联服务：0.2 及更早的宿主没有它。 */
   const nestedStatus = options.legacyStatusOnUiSession === true ? undefined : statusStore
   const errorListeners = new Set()
   const remote = {
@@ -257,7 +258,7 @@ export function makeClientContext(options = {}) {
   const ctx = {
     effect: (fn) => { effects.push(fn()); return () => {} },
     get: (name) => ({
-      sessions, uiSession, remote, uiWorkspace, 'uiSession.sessionStatus': nestedStatus,
+      sessions, uiSession, remote, uiWorkspace, 'uiSession:sessionStatus': nestedStatus,
       ...(options.runScripts === undefined ? {} : { runScripts: options.runScripts }),
     })[name],
     /**
@@ -266,7 +267,7 @@ export function makeClientContext(options = {}) {
      */
     inject: (deps, callback) => {
       const table = {
-        sessions, uiSession, remote, uiWorkspace, 'uiSession.sessionStatus': nestedStatus,
+        sessions, uiSession, remote, uiWorkspace, 'uiSession:sessionStatus': nestedStatus,
         ...(options.runScripts === undefined ? {} : { runScripts: options.runScripts }),
       }
       if (!deps.every((name) => table[name] !== undefined)) return () => {}

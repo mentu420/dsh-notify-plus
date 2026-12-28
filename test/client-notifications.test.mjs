@@ -444,12 +444,12 @@ test('启动安全：事件回调里的异常不冒泡（会话行畸形）', ()
 })
 
 /**
- * 0.3 起状态表是独立包注册的嵌套服务，未在 inject 里声明时读
- * `ctx.get('uiSession').sessionStatus` 会被 cordis 抛
+ * 0.3 起状态表是独立包注册的关联服务，0.4 起键名为 `uiSession:sessionStatus`；
+ * 未在 inject 里声明时读 `ctx.get('uiSession').sessionStatus` 会被 cordis 抛
  * `cannot get property "uiSession.sessionStatus" without inject`。
  * 假环境的 uiSession 成员读出来就抛，所以这条断言同时钉住「不许碰那个成员」。
  */
-test('0.3 嵌套服务：状态表经 uiSession.sessionStatus 全名读取后照常投递', () => {
+test('0.4 关联服务：状态表经 uiSession:sessionStatus 全名读取后照常投递', () => {
   const { harness, notifications } = setup()
   harness.pushStatus({ s1: { running: false } })
   assert.equal(notifications.instances.length, 1)

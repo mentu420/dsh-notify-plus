@@ -1,6 +1,6 @@
 {
   "name": "dsh-notify-plus",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "DeepSeek Harness 的桌面通知：审批/提问/轮次完成/会话结束/出错，以及 dsh-run-scripts 脚本成功/失败/停止时弹系统原生通知，点击回到对应会话或该次运行输出。走渲染进程 Web Notification 通道——桌面 App 里即原生通知（发送方是 App 本身），免授权、免外部二进制、免签名。",
   "type": "module",
   "main": "lib/index.js",
@@ -49,7 +49,7 @@
   "author": "mentu420",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.4.0-rc.1"
   },
   "dsh": {
     "bundle": {
@@ -76,15 +76,15 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-api-session-controller": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-locale": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-primitives": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-renderer": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-session": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-settings": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.3.0-rc.2",
+    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/dsh-api-session-controller": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-locale": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-session": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-settings": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.4.0-rc.1",
     "@deepseek-ai/schemastery": "^3.18.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -98,15 +98,15 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-api-session-controller": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-locale": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-primitives": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-renderer": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-session": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-settings": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.3.0-rc.2",
+    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/dsh-api-session-controller": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-locale": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-session": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-settings": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.4.0-rc.1",
     "@deepseek-ai/schemastery": "^3.19.0",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.4",
