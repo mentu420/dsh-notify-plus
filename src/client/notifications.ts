@@ -156,6 +156,8 @@ interface Notice {
   sessionId?: string
   title: string
   body: string
+  /** 显式优先级；缺省时按通知类别决定（外部提醒可由调用方传入）。 */
+  priority?: NoticePriority
   /** 点击后的动作；缺省时打开 `sessionId`。 */
   open?: () => void
 }
@@ -376,7 +378,7 @@ export function applyNotifications(
       // 把它关掉，Windows 会把 toast 从通知中心摘掉——用户回到电脑只看到一条
       // 无关提示，那个需要处理的请求凭空消失。规则见 replacesPreviousNotice：
       // 阻塞卡只被新的阻塞卡顶掉，信息卡只顶掉信息卡。
-      const priority = noticePriorityOf(kind)
+      const priority = notice.priority ?? noticePriorityOf(kind)
       if (priority === 'blocking') {
         // 新的阻塞请求取代同会话旧的阻塞请求（用户已经处理完前一个）。
         const previousBlocking = blockingLive.get(notice.key)
@@ -398,8 +400,8 @@ export function applyNotifications(
         // 系统声一律静音：音色由本插件合成（Web Notification 无法指定音色），
         // 叠加系统声会变成双声，「关闭声音」也关不掉系统那一份。
         silent: systemSoundSuppressed(),
-        // 审批与提问是阻塞性的：留在通知中心等用户处理，其余自动消失。
-        requireInteraction: kind === 'approval' || kind === 'question' || kind === 'mail',
+        // 阻塞性通知留在通知中心等用户处理，其余自动消失。
+        requireInteraction: priority === 'blocking',
       })
       // 音效在通知构造之后播放：构造失败（权限撤销等）就不该只响一声没有横幅。
       playNoticeSound(kind, cfg.sound)
@@ -413,8 +415,12 @@ export function applyNotifications(
         releaseBlocking(notice.key, notification)
         try { window.focus() } catch { /* 浏览器可能拒绝聚焦 */ }
         if (notice.open !== undefined) {
-          // 运行通知：交给 dsh-run-scripts 打开该次运行的日志。
-          notice.open()
+          // 运行通知或外部提醒的点击动作；回调异常不得阻断通知关闭。
+          try {
+            notice.open()
+          } catch {
+            /* 外部回调失败只丢这一次点击动作 */
+          }
         } else if (notice.sessionId !== undefined) {
           // 导航入口缺失或拒绝时不抛错：通知已送达，点击失败只留一条可见提示。
           if (!openSession(notice.sessionId)) {
@@ -581,6 +587,7 @@ export function applyNotifications(
     version: 1,
     notify(input) {
       try {
+        sweep()
         if (input === null || typeof input !== 'object') return { shown: false, reason: 'bad-request' }
         const source = typeof input.source === 'string' ? input.source.trim() : ''
         const key = typeof input.key === 'string' ? input.key.trim() : ''
@@ -589,11 +596,13 @@ export function applyNotifications(
         if (!/^[a-z0-9-]{1,32}$/u.test(source) || key === '' || key.length > 180 || title === '') {
           return { shown: false, reason: 'bad-request' }
         }
+        const priority = input.priority === 'info' || input.priority === 'blocking' ? input.priority : undefined
         const shown = notify({
           kind: 'mail',
           key: `ext:${source}:${key}`,
           title,
           body,
+          ...(priority !== undefined ? { priority } : {}),
           ...(typeof input.onOpen === 'function' ? { open: input.onOpen } : {}),
         })
         return shown ? { shown: true } : { shown: false, reason: 'suppressed' }

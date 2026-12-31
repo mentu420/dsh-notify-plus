@@ -156,7 +156,7 @@ test('notifyPlus 外部服务：只接受本地插件来源，投递一次并可
   let opened = 0
   const result = service.notify({
     source: 'mail', key: 'mail:m1', title: '重要邮件 · 今日要回 · 王经理',
-    body: '工作邮箱 · 王经理：明天上午的会议确认', priority: 'info', onOpen: () => { opened += 1 },
+    body: '工作邮箱 · 王经理：明天上午的会议确认', onOpen: () => { opened += 1 },
   })
   assert.equal(result.shown, true)
   assert.equal(notifications.instances.length, 1)
@@ -164,6 +164,27 @@ test('notifyPlus 外部服务：只接受本地插件来源，投递一次并可
   assert.equal(notifications.instances[0].options.requireInteraction, true)
   notifications.instances[0].click()
   assert.equal(opened, 1)
+  assert.equal(notifications.instances[0].closed, true)
+})
+
+test('notifyPlus 外部服务：priority=info 投递为自动消失的普通通知', () => {
+  const { provided, notifications } = setup()
+  const result = provided.notifyPlus.notify({
+    source: 'mail', key: 'mail:m2', title: '普通邮件', body: '正文', priority: 'info',
+  })
+  assert.equal(result.shown, true)
+  assert.equal(notifications.instances.length, 1)
+  assert.equal(notifications.instances[0].options.requireInteraction, false)
+})
+
+test('notifyPlus 外部服务：onOpen 抛错时点击仍关闭通知且不冒泡', () => {
+  const { provided, notifications } = setup()
+  provided.notifyPlus.notify({
+    source: 'mail', key: 'mail:m3', title: '会出错的提醒', body: '正文',
+    onOpen: () => { throw new Error('boom') },
+  })
+  assert.equal(notifications.instances.length, 1)
+  assert.doesNotThrow(() => notifications.instances[0].click())
   assert.equal(notifications.instances[0].closed, true)
 })
 

@@ -4,13 +4,13 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [0.3.1] - 2026-12-30
+## [0.3.1] - 2026-12-31
 
 ### 变更
 
 - 首次发布到 npm：补齐 `publishConfig`、仓库信息、`dsh.manifestVersion`、CI/Release 工作流与发布前校验脚本。
 - 新增英文 `README.md` 与中文 `README.zh.md`（按 `dsh-run-scripts` 格式对齐），补本地化详情页与特性预览图。
-- 新增 `mail` 开关与 `notifyPlus` client 服务（`version: 1`）：其他本地插件可通过 `notifyPlus.notify({ source, key, title, body, onOpen })` 借用本插件的开关、聚合与通知通道发阻塞性提醒（含重要邮件）；受总开关、`mail` 开关、免打扰与通知权限约束。
+- 新增 `mail` 开关与 `notifyPlus` client 服务（`version: 1`）：其他本地插件可通过 `notifyPlus.notify({ source, key, title, body, priority, onOpen })` 借用本插件的开关、聚合与通知通道发提醒（含重要邮件）；默认阻塞，`priority: 'info'` 为自动消失的普通通知；受总开关、`mail` 开关、免打扰与通知权限约束。点击回调异常不会阻断通知关闭，外部调用会触发过期通知引用清理。
 
 ## [0.3.0] - 2026-12-28
 

@@ -101,7 +101,7 @@ dsh plugin --profile <profile> add https://github.com/mentu420/dsh-notify-plus/r
 ### 用法
 
 1. 启用插件后，默认打开审批、提问、轮次完成、会话结束、出错以及脚本成功 / 失败通知；子代理完成和脚本停止默认关闭，可在配置里单独打开。
-2. 审批、提问与外部插件提醒（`mail`）是阻塞性的：审批与提问**始终送达**，三者都带 `requireInteraction` 留在通知中心，不会被随后的完成类通知顶掉。
+2. 审批与提问是阻塞性的，**始终送达**，并带 `requireInteraction` 留在通知中心，不会被随后的完成类通知顶掉。外部插件提醒（`mail`）默认阻塞，传 `priority: 'info'` 时改为自动消失的普通通知。
 3. 轮次完成只在运行时判定「后台会话跑完」、窗口不在前台，或主视图不是该会话时提醒。
 4. 点击会话通知会聚焦窗口并切到该会话（优先走官方 `uiWorkspace.openSession`，缺失时回落 `sessions.open`）。点击脚本通知会打开 `dsh-run-scripts` 中该次运行的输出日志；运行已回收时回到 Run scripts 面板。
 5. 免打扰时段内静音轮次完成、会话结束、子代理完成、脚本成功与脚本停止；审批、提问、出错与脚本失败不受影响。
@@ -128,13 +128,13 @@ const service = ctx.get('notifyPlus') as {
     key: string           // <= 180 字符；同一来源内标识这条提醒
     title: string         // <= 120 字符，必填
     body: string          // <= 240 字符
-    priority?: 'info' | 'blocking' // 兼容字段；mail 提醒始终按阻塞卡处理
+    priority?: 'info' | 'blocking' // 默认 'blocking'；'info' 为自动消失的普通通知
     onOpen?: () => void
   }): { shown: boolean; reason?: string }
 }
 ```
 
-`notify()` 在通知构造后返回 `{ shown: true }`；失败时返回 `{ shown: false, reason }`：`bad-request`（source/key/title 不合法）、`suppressed`（总开关关闭、`mail` 关闭、处于免打扰时段或未授予通知权限）或 `error`（意外异常）。送达的提醒按 `ext:<source>:<key>` 聚合，带 `requireInteraction`，开启声音时播放 `mail` 音色，点击时调用 `onOpen`。其他插件按可选服务读取它；通知控制器装配失败时 `notifyPlus` 缺席即可。
+`notify()` 在通知构造后返回 `{ shown: true }`；失败时返回 `{ shown: false, reason }`：`bad-request`（source/key/title 不合法）、`suppressed`（总开关关闭、`mail` 关闭、处于免打扰时段或未授予通知权限）或 `error`（意外异常）。送达的提醒按 `ext:<source>:<key>` 聚合，开启声音时播放 `mail` 音色，点击时调用 `onOpen`，回调抛错不会阻断通知关闭。阻塞提醒带 `requireInteraction`，`priority: 'info'` 的提醒自动消失。其他插件按可选服务读取它；通知控制器装配失败时 `notifyPlus` 缺席即可。
 
 ### 权限
 

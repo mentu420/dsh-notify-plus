@@ -107,7 +107,7 @@ To configure by hand, add `config` to this plugin's row in the profile's `cordis
 ### Usage
 
 1. Once enabled, approval, question, turn completion, session end, error, and script success/failure notifications are on by default; subagent completion and stopped scripts are off by default and can be enabled individually.
-2. Approval, question, and external-plugin (`mail`) notifications are blocking: approval and question are always delivered, and all three carry `requireInteraction`, stay in the notification center, and are not replaced by later completion notifications.
+2. Approval and question notifications are blocking: they are always delivered, carry `requireInteraction`, stay in the notification center, and are not replaced by later completion notifications. External-plugin (`mail`) reminders are blocking by default and can request an auto-dismissing notification with `priority: 'info'`.
 3. A turn-completion notification is sent only when the runtime reports the session finished in the background, the window is not in the foreground, or the main view is showing a different session.
 4. Clicking a session notification focuses the window and switches to that session (preferring `uiWorkspace.openSession`, falling back to `sessions.open` when missing). Clicking a script notification opens that run's output log in `dsh-run-scripts`; if the run has been pruned, it returns to the Run scripts panel.
 5. Quiet hours silence turn completion, session end, subagent completion, script success, and script stop. Approval, question, error, and script failure are not suppressed.
@@ -134,13 +134,13 @@ const service = ctx.get('notifyPlus') as {
     key: string           // <= 180 chars; identifies the reminder within the source
     title: string         // <= 120 chars, required
     body: string          // <= 240 chars
-    priority?: 'info' | 'blocking' // accepted for shape compatibility; mail reminders are always blocking
+    priority?: 'info' | 'blocking' // default 'blocking'; 'info' creates an auto-dismissing notification
     onOpen?: () => void
   }): { shown: boolean; reason?: string }
 }
 ```
 
-`notify()` returns `{ shown: true }` after the notification is constructed, or `{ shown: false, reason }` with `bad-request` (malformed source/key/title), `suppressed` (master switch off, `mail` off, quiet hours, or notification permission not granted), or `error` (unexpected failure). Delivered reminders are aggregated under `ext:<source>:<key>`, carry `requireInteraction`, play the `mail` tone when sound is enabled, and invoke `onOpen` when clicked. Other plugins read the service optionally; when the notification controller fails to start, `notifyPlus` is simply absent.
+`notify()` returns `{ shown: true }` after the notification is constructed, or `{ shown: false, reason }` with `bad-request` (malformed source/key/title), `suppressed` (master switch off, `mail` off, quiet hours, or notification permission not granted), or `error` (unexpected failure). Delivered reminders are aggregated under `ext:<source>:<key>`, play the `mail` tone when sound is enabled, and invoke `onOpen` when clicked without letting a failing callback stop the notification from closing. Blocking reminders carry `requireInteraction`; `priority: 'info'` reminders auto-dismiss. Other plugins read the service optionally; when the notification controller fails to start, `notifyPlus` is simply absent.
 
 ### Permissions
 
