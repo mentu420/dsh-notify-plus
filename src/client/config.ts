@@ -21,6 +21,7 @@ export interface NotifyConfig {
   scriptSuccess: boolean
   scriptFailure: boolean
   scriptStopped: boolean
+  mail: boolean
   sound: boolean
   summary: boolean
   quietHours: boolean
@@ -40,6 +41,7 @@ export const DEFAULTS: NotifyConfig = {
   scriptSuccess: true,
   scriptFailure: true,
   scriptStopped: false,
+  mail: true,
   sound: true,
   summary: true,
   quietHours: false,
@@ -96,6 +98,7 @@ export function bindConfigScope(ctx: ClientContext): () => void {
       if (typeof next.scriptSuccess === 'boolean') config.scriptSuccess = next.scriptSuccess
       if (typeof next.scriptFailure === 'boolean') config.scriptFailure = next.scriptFailure
       if (typeof next.scriptStopped === 'boolean') config.scriptStopped = next.scriptStopped
+      if (typeof next.mail === 'boolean') config.mail = next.mail
       if (typeof next.sound === 'boolean') config.sound = next.sound
       if (typeof next.summary === 'boolean') config.summary = next.summary
       if (typeof next.quietHours === 'boolean') config.quietHours = next.quietHours

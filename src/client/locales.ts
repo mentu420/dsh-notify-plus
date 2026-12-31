@@ -35,6 +35,8 @@ export const zh = {
   notifyScriptFailureDesc: '不受免打扰时段限制，正文带退出码',
   notifyScriptStopped: '脚本被停止时提醒',
   notifyScriptStoppedDesc: '默认关闭——手动停止通常不需要再提醒',
+  notifyMail: '其他插件的提醒（含重要邮件）',
+  notifyMailDesc: '允许其他本地插件通过 notifyPlus 服务发提醒；仍受总开关、免打扰和声音设置约束',
 
   notifySummary: '通知正文显示详情',
   notifySummaryDesc: '关闭后正文只显示会话名或脚本身份（失败仍带退出码），不把最后一行输出带到横幅上',
@@ -102,6 +104,8 @@ export const en = {
   notifyScriptFailureDesc: 'Not suppressed by quiet hours; the body carries the exit code',
   notifyScriptStopped: 'Notify when a script is stopped',
   notifyScriptStoppedDesc: 'Off by default — a manual stop usually needs no second reminder',
+  notifyMail: 'Reminders from other plugins (including important mail)',
+  notifyMailDesc: 'Allows local plugins to send reminders through the notifyPlus service; the master switch, quiet hours and sound settings still apply',
 
   notifySummary: 'Show details in the body',
   notifySummaryDesc: 'When off, the body shows only the session name or run identity (plus the exit code on failure) instead of the last output line',

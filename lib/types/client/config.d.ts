@@ -18,6 +18,7 @@ export interface NotifyConfig {
     scriptSuccess: boolean;
     scriptFailure: boolean;
     scriptStopped: boolean;
+    mail: boolean;
     sound: boolean;
     summary: boolean;
     quietHours: boolean;

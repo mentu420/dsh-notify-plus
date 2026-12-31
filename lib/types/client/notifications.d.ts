@@ -30,6 +30,23 @@ export interface NotifyRuntime {
     /** 当前语言 id（`zh` / `en`），用于 displayReason 取词。 */
     activeLocale: () => string;
 }
+/** A notification submitted by another local client plugin. */
+export interface ExternalNotice {
+    source: string;
+    key: string;
+    title: string;
+    body: string;
+    priority?: 'info' | 'blocking';
+    onOpen?: () => void;
+}
+/** Public client-side notification seam (version 1). */
+export interface NotifyPlusService {
+    readonly version: 1;
+    notify(input: ExternalNotice): {
+        shown: boolean;
+        reason?: string;
+    };
+}
 /** 通知权限状态（`unsupported` 表示该运行时不提供 Notification）。 */
 export declare function notificationPermission(): NotificationPermission | 'unsupported';
 /**
@@ -60,5 +77,5 @@ export declare function sendTestNotification(title: string, body: string): boole
  * @param runtime - 配置与文案读取面。
  * @param openSession - 打开会话（点击通知时的导航入口，见 navigation.ts）。
  */
-export declare function applyNotifications(ctx: ClientContext, runtime: NotifyRuntime, openSession: OpenSession): void;
+export declare function applyNotifications(ctx: ClientContext, runtime: NotifyRuntime, openSession: OpenSession): NotifyPlusService | undefined;
 //# sourceMappingURL=notifications.d.ts.map

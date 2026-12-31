@@ -128,6 +128,22 @@ export interface NotifyRuntime {
   activeLocale: () => string
 }
 
+/** A notification submitted by another local client plugin. */
+export interface ExternalNotice {
+  source: string
+  key: string
+  title: string
+  body: string
+  priority?: 'info' | 'blocking'
+  onOpen?: () => void
+}
+
+/** Public client-side notification seam (version 1). */
+export interface NotifyPlusService {
+  readonly version: 1
+  notify(input: ExternalNotice): { shown: boolean; reason?: string }
+}
+
 /** 一条待投递的通知。 */
 interface Notice {
   kind: NoticeKind
@@ -218,7 +234,7 @@ export function applyNotifications(
   ctx: ClientContext,
   runtime: NotifyRuntime,
   openSession: OpenSession,
-): void {
+): NotifyPlusService | undefined {
   // activation safety：服务对象在 apply 时一次性取出。回调里再走 `ctx.<service>`
   // 会撞上「inactive context」，在桌面壳里会升级成启动失败。
   const sessions = ctx.get('sessions') as unknown as SessionsLike | undefined
@@ -311,6 +327,7 @@ export function applyNotifications(
       case 'scriptSuccess': return cfg.scriptSuccess
       case 'scriptFailure': return cfg.scriptFailure
       case 'scriptStopped': return cfg.scriptStopped
+      case 'mail': return cfg.mail
       default: return false
     }
   }
@@ -335,12 +352,12 @@ export function applyNotifications(
   }
 
   /** 策略过滤 + 真投递。所有失败静默。 */
-  const notify = (notice: Notice): void => {
+  const notify = (notice: Notice): boolean => {
     try {
-      if (typeof Notification === 'undefined') return
-      if (Notification.permission !== 'granted') return
+      if (typeof Notification === 'undefined') return false
+      if (Notification.permission !== 'granted') return false
       const cfg = runtime.config()
-      if (!cfg.enabled) return
+      if (!cfg.enabled) return false
       // 子代理会话只由 subagent 开关决定：主开关不能把子代理刷屏一起放出来。
       // 运行通知没有 sessionId，不参与这条归一化。
       const kind: NoticeKind = notice.sessionId !== undefined
@@ -348,8 +365,8 @@ export function applyNotifications(
         && notice.kind !== 'subagent'
         ? 'subagent'
         : notice.kind
-      if (!kindEnabled(kind, cfg)) return
-      if (quietNow(kind, cfg)) return
+      if (!kindEnabled(kind, cfg)) return false
+      if (quietNow(kind, cfg)) return false
 
       // 同一会话的新通知替换旧卡（tag 相同由系统合并，这里再显式关掉上一条，
       // 两条路径互为兜底：Windows 不发 tag，只能靠 close）。
@@ -382,7 +399,7 @@ export function applyNotifications(
         // 叠加系统声会变成双声，「关闭声音」也关不掉系统那一份。
         silent: systemSoundSuppressed(),
         // 审批与提问是阻塞性的：留在通知中心等用户处理，其余自动消失。
-        requireInteraction: kind === 'approval' || kind === 'question',
+        requireInteraction: kind === 'approval' || kind === 'question' || kind === 'mail',
       })
       // 音效在通知构造之后播放：构造失败（权限撤销等）就不该只响一声没有横幅。
       playNoticeSound(kind, cfg.sound)
@@ -409,8 +426,10 @@ export function applyNotifications(
       notification.onclose = () => { release(notice.key, notification); releaseBlocking(notice.key, notification) }
       notification.onerror = () => { release(notice.key, notification); releaseBlocking(notice.key, notification) }
       lastNotifiedAt.set(notice.key, Date.now())
+      return true
     } catch {
       // 构造失败（权限被撤销、平台不支持）：静默，通知是增益不是依赖。
+      return false
     }
   }
 
@@ -557,6 +576,33 @@ export function applyNotifications(
   // ── 4. dsh-run-scripts 运行结果（可选服务） ───────────────────────────────
   // 服务缺席时模块内部什么都不做；会话通知与设置卡完全不受影响。
   applyRunNotifications(ctx, runtime, notify)
+
+  const external: NotifyPlusService = {
+    version: 1,
+    notify(input) {
+      try {
+        if (input === null || typeof input !== 'object') return { shown: false, reason: 'bad-request' }
+        const source = typeof input.source === 'string' ? input.source.trim() : ''
+        const key = typeof input.key === 'string' ? input.key.trim() : ''
+        const title = summaryOf(input.title, 120)
+        const body = summaryOf(input.body, 240)
+        if (!/^[a-z0-9-]{1,32}$/u.test(source) || key === '' || key.length > 180 || title === '') {
+          return { shown: false, reason: 'bad-request' }
+        }
+        const shown = notify({
+          kind: 'mail',
+          key: `ext:${source}:${key}`,
+          title,
+          body,
+          ...(typeof input.onOpen === 'function' ? { open: input.onOpen } : {}),
+        })
+        return shown ? { shown: true } : { shown: false, reason: 'suppressed' }
+      } catch {
+        return { shown: false, reason: 'error' }
+      }
+    },
+  }
+  return external
 }
 
 /** 正文：摘要关闭时只给会话标签，不把内容带到横幅上。 */

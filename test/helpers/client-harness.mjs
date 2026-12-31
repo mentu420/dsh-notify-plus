@@ -183,7 +183,7 @@ export function makeClientContext(options = {}) {
     config: {
       enabled: true, approval: true, question: true, turn: true, sessionDone: true,
       error: true, subagent: false, scriptSuccess: true, scriptFailure: true, scriptStopped: false,
-      sound: true, summary: true,
+      mail: true, sound: true, summary: true,
       quietHours: false, quietStart: '22:00', quietEnd: '08:00',
       ...(options.config ?? {}),
     },
@@ -243,6 +243,7 @@ export function makeClientContext(options = {}) {
     },
   }
   const effects = []
+  const provided = {}
   const configListeners = new Set()
   /** Every `t(key, params)` call, so a test can assert the controller passed real values. */
   const translateCalls = []
@@ -284,6 +285,8 @@ export function makeClientContext(options = {}) {
       getLocale: () => ({ active: 'zh' }),
     },
     configForms: { get: () => form },
+    provide: (name, value) => { provided[name] = value; return () => {} },
+    reflect: { provide: (name, value) => { provided[name] = value; return () => {} } },
   }
 
   return {
@@ -293,6 +296,7 @@ export function makeClientContext(options = {}) {
     remote,
     state,
     effects,
+    provided,
     /** 每次 `t(key, params)` 调用的记录；`key` 本身仍原样返回（既有断言依赖这个行为）。 */
     translateCalls,
     /** 全部导航调用（`uiWorkspace.openSession` 或旧版 `sessions.open`）。 */

@@ -83,7 +83,15 @@ export function apply(ctx: ClientContext): void {
   // client 入口抛错会被桌面壳判成致命启动失败（整个插件不再注册任何东西），
   // 所以控制器装配单独兜一层：装配失败时设置卡照旧可用，并在控制台留可见痕迹。
   try {
-    applyNotifications(ctx, runtime, openSession)
+    const service = applyNotifications(ctx, runtime, openSession)
+    if (service !== undefined) {
+      try {
+        // 动态 Client 半区只暴露 ctx.provide（没有 Host 侧的 reflect）。
+        ctx.provide('notifyPlus', service)
+      } catch (error) {
+        console.warn('[dsh-notify-plus] notifyPlus 服务不可用：', error)
+      }
+    }
   } catch (error) {
     console.warn('[dsh-notify-plus] 通知控制器未启动：', error)
   }

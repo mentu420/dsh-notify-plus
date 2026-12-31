@@ -20,6 +20,8 @@ export declare const zh: {
     notifyScriptFailureDesc: string;
     notifyScriptStopped: string;
     notifyScriptStoppedDesc: string;
+    notifyMail: string;
+    notifyMailDesc: string;
     notifySummary: string;
     notifySummaryDesc: string;
     notifySound: string;
@@ -77,6 +79,8 @@ export declare const en: {
     notifyScriptFailureDesc: string;
     notifyScriptStopped: string;
     notifyScriptStoppedDesc: string;
+    notifyMail: string;
+    notifyMailDesc: string;
     notifySummary: string;
     notifySummaryDesc: string;
     notifySound: string;

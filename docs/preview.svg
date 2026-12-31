@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Desktop notification with approval and script-run cues">
+  
+  <rect width="640" height="360" fill="#0f1b3d"/>
+  <circle cx="90" cy="70" r="46" fill="#4d6bfe" opacity="0.35"/>
+  <circle cx="560" cy="300" r="70" fill="#6f8cff" opacity="0.25"/>
+  <rect x="150" y="74" width="340" height="196" rx="20" fill="#f5f8ff" stroke="#9bb4ff" stroke-width="2"/>
+  <rect x="174" y="94" width="36" height="36" rx="9" fill="#4d6bfe"/>
+  <path d="M192 104c-8 0-13 6-13 14v9l-4 5h34l-4-5v-9c0-8-5-14-13-14zm0 32c3 0 5-2 5-4h-10c0 2 2 4 5 4z" fill="#ffffff"/>
+  <rect x="226" y="100" width="150" height="12" rx="6" fill="#22325f"/>
+  <rect x="226" y="122" width="220" height="8" rx="4" fill="#8aa0d6"/>
+  <rect x="174" y="156" width="292" height="1" fill="#cfdcfa"/>
+  <rect x="174" y="172" width="86" height="24" rx="12" fill="#e8dfff"/>
+  <circle cx="190" cy="184" r="4" fill="#7b5cff"/>
+  <rect x="202" y="180" width="44" height="8" rx="4" fill="#7b5cff" opacity="0.8"/>
+  <rect x="174" y="206" width="292" height="8" rx="4" fill="#c7d5f4"/>
+  <rect x="174" y="226" width="200" height="8" rx="4" fill="#c7d5f4"/>
+  <rect x="174" y="244" width="110" height="10" rx="5" fill="#4d6bfe" opacity="0.7"/>
+  <rect x="358" y="240" width="108" height="18" rx="9" fill="#e6efff" stroke="#9bb4ff"/>
+  <circle cx="372" cy="249" r="4" fill="#22a06b"/>
+  <rect x="382" y="245" width="68" height="8" rx="4" fill="#5e7bc7"/>
+</svg>

@@ -1,6 +1,6 @@
 {
   "name": "dsh-notify-plus",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "DeepSeek Harness 的桌面通知：审批/提问/轮次完成/会话结束/出错，以及 dsh-run-scripts 脚本成功/失败/停止时弹系统原生通知，点击回到对应会话或该次运行输出。走渲染进程 Web Notification 通道——桌面 App 里即原生通知（发送方是 App 本身），免授权、免外部二进制、免签名。",
   "type": "module",
   "main": "lib/index.js",
@@ -27,6 +27,8 @@
     "docs",
     "icon.svg",
     "README.md",
+    "README.zh.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
@@ -34,7 +36,10 @@
     "bundle": "tsdown",
     "watch": "tsdown --watch",
     "typecheck": "tsc -p tsconfig.host.json --noEmit && tsc -p tsconfig.client.json --noEmit",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && node scripts/verify-package.mjs",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run verify"
   },
   "license": "MIT",
   "keywords": [
@@ -52,6 +57,7 @@
     "dsh": "^0.4.0-rc.1"
   },
   "dsh": {
+    "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
@@ -115,5 +121,16 @@
     "react-dom": "^19.3.1",
     "tsdown": "^0.22.14",
     "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mentu420/dsh-notify-plus.git"
+  },
+  "homepage": "https://github.com/mentu420/dsh-notify-plus#readme",
+  "bugs": {
+    "url": "https://github.com/mentu420/dsh-notify-plus/issues"
   }
 }

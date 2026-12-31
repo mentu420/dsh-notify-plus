@@ -175,7 +175,7 @@ export type NoticePriority = 'blocking' | 'info'
  * @returns 该类别的优先级档位。
  */
 export function noticePriorityOf(kind: string): NoticePriority {
-  return kind === 'approval' || kind === 'question' ? 'blocking' : 'info'
+  return kind === 'approval' || kind === 'question' || kind === 'mail' ? 'blocking' : 'info'
 }
 
 /**
@@ -264,6 +264,7 @@ export type NoticeKind =
   | 'scriptSuccess'
   | 'scriptFailure'
   | 'scriptStopped'
+  | 'mail'
 
 /** dsh-run-scripts 的一次运行状态（与它的 protocol.ts 保持同一词表）。 */
 export type RunStatus = 'running' | 'success' | 'failed' | 'stopped'
@@ -390,6 +391,10 @@ export const SOUND_PATTERNS: Readonly<Record<NoticeKind, readonly Tone[]>> = {
   scriptStopped: [
     { frequency: 659, start: 0, duration: 0.14, wave: 'sine', gain: 0.13 },
     { frequency: 523, start: 0.16, duration: 0.24, wave: 'sine', gain: 0.13 },
+  ],
+  mail: [
+    { frequency: 880, start: 0, duration: 0.16, wave: 'sine', gain: 0.14 },
+    { frequency: 1047, start: 0.18, duration: 0.22, wave: 'sine', gain: 0.12 },
   ],
 }
 

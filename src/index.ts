@@ -49,6 +49,7 @@ export interface Config {
   scriptSuccess: Volatile<boolean>
   scriptFailure: Volatile<boolean>
   scriptStopped: Volatile<boolean>
+  mail: Volatile<boolean>
   sound: Volatile<boolean>
   summary: Volatile<boolean>
   quietHours: Volatile<boolean>
@@ -77,6 +78,7 @@ export const Config = z.object({
   scriptSuccess: z.boolean().default(true).volatile(),
   scriptFailure: z.boolean().default(true).volatile(),
   scriptStopped: z.boolean().default(false).volatile(),
+  mail: z.boolean().default(true).volatile(),
   sound: z.boolean().default(true).volatile(),
   summary: z.boolean().default(true).volatile(),
   quietHours: z.boolean().default(false).volatile(),

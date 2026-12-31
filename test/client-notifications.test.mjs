@@ -18,7 +18,7 @@ function setup(options = {}) {
   // 会话列表在控制器订阅之前就要就位：首次快照只建基线，不补历史通知。
   harness.setSessions(options.rows ?? [{ id: 's1', title: '会话一' }])
   harness.pushStatus(options.status ?? { s1: { running: true } })
-  return { bundle, harness, notifications: bundle.notifications }
+  return { bundle, harness, notifications: bundle.notifications, provided: harness.provided }
 }
 
 /** 断言只投递了给定标题的通知。 */
@@ -147,6 +147,36 @@ test('分项开关：关掉审批后审批不弹，其它事件不受影响', ()
   harness.pushStatus({ s1: { running: true, pendingInteraction: { kind: 'approval', key: 'a1', sessionId: 's1', toolName: 'bash' } } })
   harness.pushError('s1', 'boom')
   assert.deepEqual(titles(notifications), ['titleError'])
+})
+
+test('notifyPlus 外部服务：只接受本地插件来源，投递一次并可点击回调', () => {
+  const { provided, notifications } = setup()
+  const service = provided.notifyPlus
+  assert.equal(service.version, 1)
+  let opened = 0
+  const result = service.notify({
+    source: 'mail', key: 'mail:m1', title: '重要邮件 · 今日要回 · 王经理',
+    body: '工作邮箱 · 王经理：明天上午的会议确认', priority: 'info', onOpen: () => { opened += 1 },
+  })
+  assert.equal(result.shown, true)
+  assert.equal(notifications.instances.length, 1)
+  assert.equal(notifications.instances[0].title, '重要邮件 · 今日要回 · 王经理')
+  assert.equal(notifications.instances[0].options.requireInteraction, true)
+  notifications.instances[0].click()
+  assert.equal(opened, 1)
+  assert.equal(notifications.instances[0].closed, true)
+})
+
+test('notifyPlus 外部服务：畸形来源被拒绝，mail 开关关闭时静默抑制且不抛错', () => {
+  const { provided, notifications, harness } = setup()
+  const service = provided.notifyPlus
+  const bad = service.notify({ source: '../bad', key: 'x', title: 'x', body: 'x' })
+  assert.equal(bad.shown, false)
+  assert.equal(bad.reason, 'bad-request')
+  harness.setConfig({ mail: false })
+  const off = service.notify({ source: 'mail', key: 'm2', title: '标题', body: '正文' })
+  assert.equal(off.shown, false)
+  assert.equal(notifications.instances.length, 0)
 })
 
 test('免打扰时段：轮次完成被抑制，审批与出错仍然送达', () => {

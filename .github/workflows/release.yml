@@ -1,0 +1,110 @@
+name: Release
+
+# Tag-driven: push `v<version>` and this workflow verifies, publishes to npm
+# when NPM_TOKEN is configured, and attaches prebuilt tarballs to the GitHub
+# release. Without NPM_TOKEN the tarball path still works.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: Install dependencies
+        run: npm ci
+      - name: Check that the tag matches package.json
+        run: node scripts/check-version.mjs
+      - name: Verify before publishing
+        run: npm run verify
+      - name: Pack the prebuilt tarball
+        run: |
+          set -euo pipefail
+          npm pack
+          version="$(node -p "require('./package.json').version")"
+          cp "dsh-notify-plus-${version}.tgz" "dsh-notify-plus.tgz"
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "npm publishing skipped: NPM_TOKEN is not configured"
+            exit 0
+          fi
+          npm publish --access public --provenance
+      - name: Confirm the published version
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "registry confirmation skipped: NPM_TOKEN is not configured"
+            exit 0
+          fi
+          version="$(node -p "require('./package.json').version")"
+          published="$(npm view "dsh-notify-plus@${version}" version)"
+          if [ "${published}" != "${version}" ]; then
+            echo "registry reported '${published}' for requested '${version}'" >&2
+            exit 1
+          fi
+          echo "npm now serves dsh-notify-plus@${published}"
+      - name: Create or update the GitHub release with both tarballs
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          files=("dsh-notify-plus-${version}.tgz" "dsh-notify-plus.tgz")
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${files[@]}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "${files[@]}" --title "${GITHUB_REF_NAME}" --generate-notes
+          fi
+          echo "release ${GITHUB_REF_NAME} carries ${files[*]}"
+      - name: Add discovery topics without dropping existing ones
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          current="$(gh api "repos/${GITHUB_REPOSITORY}/topics" --jq '.names')"
+          jq -n --argjson current "${current}" \
+            '{names: ([ $current[], "dsh-plugin", "deepseek-harness", "dsh", "notifications" ] | unique)}' \
+            | gh api --method PUT "repos/${GITHUB_REPOSITORY}/topics" --header "Accept: application/vnd.github+json" --input -
+          gh api "repos/${GITHUB_REPOSITORY}/topics" --jq '.names' | grep -qx 'dsh-plugin'
+          echo "repository topics now include dsh-plugin"
+      - name: Summary
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          {
+            echo "### Released \`dsh-notify-plus@${version}\`"
+            echo
+            echo "- tarball: https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/dsh-notify-plus-${version}.tgz"
+            echo "- latest: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/dsh-notify-plus.tgz"
+            if [ -n "${NPM_TOKEN}" ]; then
+              echo "- npm: https://www.npmjs.com/package/dsh-notify-plus/v/${version}"
+              echo "- npm install: \`dsh plugin add dsh-notify-plus\`"
+            else
+              echo "- npm: skipped, NPM_TOKEN is not configured"
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"

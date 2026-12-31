@@ -164,7 +164,7 @@ export declare function replacesPreviousNotice(previous: NoticePriority, next: N
  */
 export declare function isTurnEnd(previous: boolean | undefined, next: boolean | undefined): boolean;
 /** 通知音效的事件类别（与通知条目的 kind 同一套词表）。 */
-export type NoticeKind = 'approval' | 'question' | 'turn' | 'sessionDone' | 'error' | 'subagent' | 'scriptSuccess' | 'scriptFailure' | 'scriptStopped';
+export type NoticeKind = 'approval' | 'question' | 'turn' | 'sessionDone' | 'error' | 'subagent' | 'scriptSuccess' | 'scriptFailure' | 'scriptStopped' | 'mail';
 /** dsh-run-scripts 的一次运行状态（与它的 protocol.ts 保持同一词表）。 */
 export type RunStatus = 'running' | 'success' | 'failed' | 'stopped';
 /**

@@ -114,7 +114,7 @@ function NotifyForm({ t }: { t: LocaleT }) {
   }, [])
 
   /** 翻转一个布尔开关（先改快照再写 host，见 setConfig）。 */
-  const flip = (field: 'enabled' | 'approval' | 'question' | 'turn' | 'sessionDone' | 'error' | 'subagent' | 'scriptSuccess' | 'scriptFailure' | 'scriptStopped' | 'summary' | 'sound' | 'quietHours'): (() => void) =>
+  const flip = (field: 'enabled' | 'approval' | 'question' | 'turn' | 'sessionDone' | 'error' | 'subagent' | 'scriptSuccess' | 'scriptFailure' | 'scriptStopped' | 'mail' | 'summary' | 'sound' | 'quietHours'): (() => void) =>
     () => setConfig(field, () => { config[field] = !config[field] })
 
   return (
@@ -156,6 +156,7 @@ function NotifyForm({ t }: { t: LocaleT }) {
 
       <div className="dshn-group">
         <p className="dshn-groupTitle">{t('groupGeneral')}</p>
+        <ToggleRow title={t('notifyMail')} desc={t('notifyMailDesc')} checked={config.mail} onChange={flip('mail')} />
         <ToggleRow title={t('notifySummary')} desc={t('notifySummaryDesc')} checked={config.summary} onChange={flip('summary')} />
         <div className="dshn-row">
           <span className="dshn-rowText">

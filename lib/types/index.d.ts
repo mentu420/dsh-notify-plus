@@ -45,6 +45,7 @@ export interface Config {
     scriptSuccess: Volatile<boolean>;
     scriptFailure: Volatile<boolean>;
     scriptStopped: Volatile<boolean>;
+    mail: Volatile<boolean>;
     sound: Volatile<boolean>;
     summary: Volatile<boolean>;
     quietHours: Volatile<boolean>;
@@ -72,6 +73,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     scriptSuccess: z<boolean, boolean, "volatile-defined">;
     scriptFailure: z<boolean, boolean, "volatile-defined">;
     scriptStopped: z<boolean, boolean, "volatile-defined">;
+    mail: z<boolean, boolean, "volatile-defined">;
     sound: z<boolean, boolean, "volatile-defined">;
     summary: z<boolean, boolean, "volatile-defined">;
     quietHours: z<boolean, boolean, "volatile-defined">;
@@ -88,6 +90,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     scriptSuccess: z<boolean, boolean, "volatile-defined">;
     scriptFailure: z<boolean, boolean, "volatile-defined">;
     scriptStopped: z<boolean, boolean, "volatile-defined">;
+    mail: z<boolean, boolean, "volatile-defined">;
     sound: z<boolean, boolean, "volatile-defined">;
     summary: z<boolean, boolean, "volatile-defined">;
     quietHours: z<boolean, boolean, "volatile-defined">;
