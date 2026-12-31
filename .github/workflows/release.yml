@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
           npm pack
           version="$(node -p "require('./package.json').version")"
-          cp "dsh-notify-plus-${version}.tgz" "dsh-notify-plus.tgz"
+          cp "dsh-notify-plus-mentu420-${version}.tgz" "dsh-notify-plus-mentu420.tgz"
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -59,19 +59,19 @@ jobs:
             exit 0
           fi
           version="$(node -p "require('./package.json').version")"
-          published="$(npm view "dsh-notify-plus@${version}" version)"
+          published="$(npm view "dsh-notify-plus-mentu420@${version}" version)"
           if [ "${published}" != "${version}" ]; then
             echo "registry reported '${published}' for requested '${version}'" >&2
             exit 1
           fi
-          echo "npm now serves dsh-notify-plus@${published}"
+          echo "npm now serves dsh-notify-plus-mentu420@${published}"
       - name: Create or update the GitHub release with both tarballs
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
         run: |
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
-          files=("dsh-notify-plus-${version}.tgz" "dsh-notify-plus.tgz")
+          files=("dsh-notify-plus-mentu420-${version}.tgz" "dsh-notify-plus-mentu420.tgz")
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
             gh release upload "${GITHUB_REF_NAME}" "${files[@]}" --clobber
           else
@@ -97,13 +97,13 @@ jobs:
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
           {
-            echo "### Released \`dsh-notify-plus@${version}\`"
+            echo "### Released \`dsh-notify-plus-mentu420@${version}\`"
             echo
-            echo "- tarball: https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/dsh-notify-plus-${version}.tgz"
-            echo "- latest: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/dsh-notify-plus.tgz"
+            echo "- tarball: https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/dsh-notify-plus-mentu420-${version}.tgz"
+            echo "- latest: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/dsh-notify-plus-mentu420.tgz"
             if [ -n "${NPM_TOKEN}" ]; then
-              echo "- npm: https://www.npmjs.com/package/dsh-notify-plus/v/${version}"
-              echo "- npm install: \`dsh plugin add dsh-notify-plus\`"
+              echo "- npm: https://www.npmjs.com/package/dsh-notify-plus-mentu420/v/${version}"
+              echo "- npm install: \`dsh plugin add dsh-notify-plus-mentu420\`"
             else
               echo "- npm: skipped, NPM_TOKEN is not configured"
             fi

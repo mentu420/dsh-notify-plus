@@ -10,7 +10,7 @@ const check = (condition, label, detail) => { if (condition) passes.push(label);
 const readOptional = async (relative) => { try { return await readFile(path.join(root, relative), 'utf8') } catch { return null } }
 const sizeOf = async (relative) => { try { return (await stat(path.join(root, relative))).size } catch { return -1 } }
 const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
-check(manifest.name === 'dsh-notify-plus', 'package name is dsh-notify-plus')
+check(manifest.name === 'dsh-notify-plus-mentu420', 'package name is dsh-notify-plus-mentu420')
 check(/^\d+\.\d+\.\d+(?:-[\w.]+)?$/u.test(manifest.version ?? ''), 'version is semver', manifest.version)
 check(manifest.type === 'module', 'package is ESM')
 check(manifest.publishConfig?.access === 'public', 'publishConfig.access is public')

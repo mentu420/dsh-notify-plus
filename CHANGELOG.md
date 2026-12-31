@@ -4,6 +4,13 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.2] - 2026-12-31
+
+### 变更
+
+- npm 包名改为 `dsh-notify-plus-mentu420`：`dsh-notify-plus` 在 npm 已被另一位作者的插件占用；GitHub 仓库名、entry id 与配置命名空间仍为 `dsh-notify-plus`，功能与配置项不变。
+- `package.json`、`cordis.patch.yml` 的模块名、浏览器 bundle 的 loader id 与 `plugins.bundle.config` 的 package key 同步改为新 npm 包名；安装/升级/README/发布工作流同步更新。
+
 ## [0.3.1] - 2026-12-31
 
 ### 变更

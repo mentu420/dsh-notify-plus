@@ -37,7 +37,7 @@ export { zh, en }
 const NS = 'notify-plus'
 
 /** 包名（`plugins.bundle.config` 的 key：bundle 的 package name）。 */
-const PACKAGE_NAME = 'dsh-notify-plus'
+const PACKAGE_NAME = 'dsh-notify-plus-mentu420'
 
 /** 卡片 occupant 的 owner props（view 由插件详情页传入）。 */
 interface NotifyCardOwnerProps {
@@ -57,7 +57,7 @@ export function apply(ctx: ClientContext): void {
   ctx.effect(() => {
     const tag = document.createElement('style')
     tag.dataset.plugin = 'dsh-notify-plus'
-    tag.dataset.pluginCss = 'dsh-notify-plus/client'
+    tag.dataset.pluginCss = 'dsh-notify-plus-mentu420/client'
     tag.textContent = CSS
     document.head.appendChild(tag)
     return () => tag.remove()

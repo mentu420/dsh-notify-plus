@@ -9,6 +9,7 @@ kind: "package-bundle"
 
 <a href="https://github.com/mentu420/dsh-notify-plus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mentu420/dsh-notify-plus/actions/workflows/ci.yml/badge.svg" /></a>
 <a href="https://github.com/mentu420/dsh-notify-plus/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mentu420/dsh-notify-plus" /></a>
+<a href="https://www.npmjs.com/package/dsh-notify-plus-mentu420"><img alt="npm" src="https://img.shields.io/npm/v/dsh-notify-plus-mentu420" /></a>
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
 <img alt="DSH: 0.4" src="https://img.shields.io/badge/DSH-0.4-4d6bfe" />
 
@@ -16,7 +17,7 @@ kind: "package-bundle"
 
 DeepSeek Harness（DSH）的桌面通知插件：在需要审批、需要你回答、轮次完成、会话结束、Agent 出错，以及 `dsh-run-scripts` 的脚本运行成功 / 失败 / 停止时弹系统原生通知，点击通知回到对应会话或该次运行的输出。通知由渲染进程的 Web Notification API 发出——在桌面 App 里那就是系统原生通知，发送方身份是 App 本身，不需要 terminal-notifier / osascript / PowerShell 之类的外部程序，也不需要额外授权或签名。
 
-功能与实现移植自上游 [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify)（MIT），针对 DeepSeek Harness `0.4.0-rc.1` 重新适配；包名、entry id 与配置命名空间均为独立的一套，可与原插件并存安装。
+功能与实现移植自上游 [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify)（MIT），针对 DeepSeek Harness `0.4.0-rc.1` 重新适配；npm 包名、entry id 与配置命名空间均为独立的一套，可与原插件并存安装。本仓库在 npm 上的包名是 **`dsh-notify-plus-mentu420`**（`dsh-notify-plus` 在 npm 上属于另一个插件），GitHub 仓库名、entry id 与配置命名空间仍保持 `dsh-notify-plus`。
 
 ## 目录
 
@@ -39,19 +40,19 @@ DeepSeek Harness（DSH）的桌面通知插件：在需要审批、需要你回�
 从 npm 安装：
 
 ```sh
-dsh plugin --profile <profile> add dsh-notify-plus
+dsh plugin --profile <profile> add dsh-notify-plus-mentu420
 ```
 
 pnpm 的 24 小时新版本窗口可能跳过刚发布的版本；需要立即安装或可复现安装时写明确版本：
 
 ```sh
-dsh plugin --profile <profile> add dsh-notify-plus@0.3.1
+dsh plugin --profile <profile> add dsh-notify-plus-mentu420@0.3.2
 ```
 
 发布流程也会把预构建 tarball 附在 GitHub Release 上，作为不依赖 registry 的备选：
 
 ```sh
-dsh plugin --profile <profile> add https://github.com/mentu420/dsh-notify-plus/releases/latest/download/dsh-notify-plus.tgz
+dsh plugin --profile <profile> add https://github.com/mentu420/dsh-notify-plus/releases/latest/download/dsh-notify-plus-mentu420.tgz
 ```
 
 如果通过 npx 启动 harness，在同一条命令前加 `npx @deepseek-ai/dsh`。Desktop 可以在 **插件** → **添加插件** 里选择本目录，或完全退出应用后用 `--profile desktop` 运行 CLI。

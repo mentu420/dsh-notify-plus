@@ -6,7 +6,7 @@
 ## 事实
 
 - 适配版本：DSH `0.4.0-rc.1`（`package.json` 的 `engines.dsh` 是安装门禁，改版本先改它）。
-- 包名 / entry id / 配置 namespace：`dsh-notify-plus`；locale namespace：`notify-plus`。
+- npm 包名：`dsh-notify-plus-mentu420`；GitHub 仓库 / entry id / 配置 namespace：`dsh-notify-plus`；locale namespace：`notify-plus`。
   这四处字符串的一致性由 `test/config-parity.test.mjs` 钉住，改名要一起改。
 - `lib/` 是构建产物（`lib/index.js` 由 tsc 产出，`lib/client.js` 由 tsdown 产出且
   banner 里写死了模块 id）。**不要手改 `lib/`**，改 `src/` 后重新 `npm run build`。

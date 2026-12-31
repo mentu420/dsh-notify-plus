@@ -31,7 +31,7 @@ const EXTERNALS = [
 
 export default defineConfig([
   {
-    name: 'dsh-notify-plus/client',
+    name: 'dsh-notify-plus-mentu420/client',
     entry: { client: 'src/client/index.ts' },
     outDir: 'lib',
     format: 'cjs',
@@ -52,7 +52,7 @@ export default defineConfig([
     },
     outputOptions: {
       entryFileNames: 'client.js',
-      banner: 'window.__ModuleLoader__.load({ id: "dsh-notify-plus", factory: (require) => {',
+      banner: 'window.__ModuleLoader__.load({ id: "dsh-notify-plus-mentu420", factory: (require) => {',
       footer: 'return module.exports; } });',
       intro: 'var module = { exports: {} }; var exports = module.exports;',
     },

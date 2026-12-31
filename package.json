@@ -1,6 +1,6 @@
 {
-  "name": "dsh-notify-plus",
-  "version": "0.3.1",
+  "name": "dsh-notify-plus-mentu420",
+  "version": "0.3.2",
   "description": "DeepSeek Harness 的桌面通知：审批/提问/轮次完成/会话结束/出错，以及 dsh-run-scripts 脚本成功/失败/停止时弹系统原生通知，点击回到对应会话或该次运行输出。走渲染进程 Web Notification 通道——桌面 App 里即原生通知（发送方是 App 本身），免授权、免外部二进制、免签名。",
   "type": "module",
   "main": "lib/index.js",

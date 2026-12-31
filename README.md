@@ -9,6 +9,7 @@ English | [中文](README.zh.md)
 
 <a href="https://github.com/mentu420/dsh-notify-plus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mentu420/dsh-notify-plus/actions/workflows/ci.yml/badge.svg" /></a>
 <a href="https://github.com/mentu420/dsh-notify-plus/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mentu420/dsh-notify-plus" /></a>
+<a href="https://www.npmjs.com/package/dsh-notify-plus-mentu420"><img alt="npm" src="https://img.shields.io/npm/v/dsh-notify-plus-mentu420" /></a>
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
 <img alt="DSH: 0.4" src="https://img.shields.io/badge/DSH-0.4-4d6bfe" />
 
@@ -16,7 +17,7 @@ English | [中文](README.zh.md)
 
 Desktop notifications for DeepSeek Harness (DSH): system notifications when approval or an answer is needed, a turn or session completes, the agent errors, and when a `dsh-run-scripts` run succeeds, fails, or stops. Clicking a notification returns to that session or that run's output. Notifications are sent through the renderer's Web Notification API — inside the desktop app the sender is the app itself, so no terminal-notifier / osascript / PowerShell helper, extra permission, or signing is required.
 
-Ported from [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify) (MIT) and adapted for DSH `^0.4.0-rc.1`. The package name, entry id, and configuration namespace are independent, so it can coexist with the original plugin.
+Ported from [bitterSmilezzz/dsh-notify](https://github.com/bitterSmilezzz/dsh-notify) (MIT) and adapted for DSH `^0.4.0-rc.1`. The npm package name, entry id, and configuration namespace are independent, so it can coexist with the original plugin. This repository is published on npm as **`dsh-notify-plus-mentu420`**; the npm name `dsh-notify-plus` belongs to an unrelated plugin, while the GitHub repository, entry id and settings namespace keep `dsh-notify-plus`.
 
 ## Table of Contents
 
@@ -41,19 +42,19 @@ Enable **Desktop notifications Plus** in the Web or Desktop **Plugins** page. Th
 Install from npm:
 
 ```sh
-dsh plugin --profile <profile> add dsh-notify-plus
+dsh plugin --profile <profile> add dsh-notify-plus-mentu420
 ```
 
 pnpm's fresh-release window can skip a version published within the last 24 hours; name the exact version to install it right away or to pin a reproducible install:
 
 ```sh
-dsh plugin --profile <profile> add dsh-notify-plus@0.3.1
+dsh plugin --profile <profile> add dsh-notify-plus-mentu420@0.3.2
 ```
 
-The release workflow also attaches prebuilt tarballs (`dsh-notify-plus-<version>.tgz` and the version-free `dsh-notify-plus.tgz`) to each GitHub release as a fallback that needs no registry:
+The release workflow also attaches prebuilt tarballs (`dsh-notify-plus-mentu420-<version>.tgz` and the version-free `dsh-notify-plus-mentu420.tgz`) to each GitHub release as a fallback that needs no registry:
 
 ```sh
-dsh plugin --profile <profile> add https://github.com/mentu420/dsh-notify-plus/releases/latest/download/dsh-notify-plus.tgz
+dsh plugin --profile <profile> add https://github.com/mentu420/dsh-notify-plus/releases/latest/download/dsh-notify-plus-mentu420.tgz
 ```
 
 If the harness starts through npx, prefix the command with `npx @deepseek-ai/dsh`. Desktop manages its own profile: add the plugin from **Plugins** → **Add plugin**, or quit the app and run the CLI with `--profile desktop`.
@@ -62,7 +63,7 @@ For local development, install the directory from **Plugins** → **Add plugin**
 
 ### Upgrade and removal
 
-Upgrade with `dsh plugin --profile <profile> add dsh-notify-plus@<version>` (or the Plugin Manager's update action), replace a tarball install with the next release URL, and remove with `dsh plugin --profile <profile> remove dsh-notify-plus`. Switching the plugin off in **Plugins** only deselects its row; the package stays installed.
+Upgrade with `dsh plugin --profile <profile> add dsh-notify-plus-mentu420@<version>` (or the Plugin Manager's update action), replace a tarball install with the next release URL, and remove with `dsh plugin --profile <profile> remove dsh-notify-plus-mentu420`. Switching the plugin off in **Plugins** only deselects its row; the package stays installed.
 
 ### Compatibility
 

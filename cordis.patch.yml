@@ -1,4 +1,4 @@
-# dsh-notify-plus — 桌面通知（独立插件包）
+# dsh-notify-plus-mentu420 — 桌面通知（独立插件包，entry id / 配置命名空间仍为 dsh-notify-plus）
 #
 # host 半区只持有一份 volatile Config schema（entry id `dsh-notify-plus`），
 # 没有任何副作用；通知的订阅与投递全在 client 半区，走渲染进程的 Web
@@ -9,4 +9,4 @@
 
 - insert:
     - id: dsh-notify-plus
-      name: 'dsh-notify-plus'
+      name: 'dsh-notify-plus-mentu420'
